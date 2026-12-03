@@ -13,3 +13,4 @@ The Python module is distributed on [PyPI - The Python Package Index](https://py
 ```
  python -m pip install SimpleITKUtilities
 ```
+Python 3.10 or newer and SimpleITK 2.4.0 or newer are required.
