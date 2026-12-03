@@ -31,8 +31,6 @@ jobs:
   test:
     needs: linting
     runs-on: ubuntu-latest
-    # 3.15 is a pre-release; its failures must not fail the workflow
-    continue-on-error: ${{ matrix.python-version == '3.15' }}
     strategy:
       fail-fast: false
       matrix:
@@ -46,7 +44,6 @@ jobs:
       uses: actions/setup-python@v7
       with:
         python-version: ${{ matrix.python-version }}
-        allow-prereleases: true
         cache: 'pip'
 
     - name: Install dependencies
