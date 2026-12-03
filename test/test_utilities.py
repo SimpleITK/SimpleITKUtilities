@@ -1,27 +1,50 @@
+import logging
 import math
 import SimpleITK as sitk
 import SimpleITK.utilities as sitkutils
 from numpy.testing import assert_allclose
 
 
-def test_Logger():
+def test_Logger(caplog):
     logger = sitkutils.Logger()
+    assert logger.logger is logging.getLogger("SimpleITK")
+
+    with caplog.at_level(logging.DEBUG, logger="SimpleITK"):
+        with logger:
+            logger.DisplayText("text\n")
+            logger.DisplayErrorText("error\n")
+            logger.DisplayWarningText("warning\n")
+            logger.DisplayGenericOutputText("generic\n")
+            logger.DisplayDebugText("debug\n")
+
+    assert [(r.levelno, r.getMessage()) for r in caplog.records] == [
+        (logging.INFO, "text"),
+        (logging.ERROR, "error"),
+        (logging.WARNING, "warning"),
+        (logging.INFO, "generic"),
+        (logging.DEBUG, "debug"),
+    ]
 
 
 def test_make_isotropic():
     img = sitk.Image([10, 10, 5], sitk.sitkFloat32)
     img.SetSpacing([0.3, 0.3, 0.6])
 
-    sitkutils.make_isotropic(img)
+    isotropic = sitkutils.make_isotropic(img)
+    assert isotropic.GetSize() == (10, 10, 10)
+    assert isotropic.GetSpacing() == (0.3, 0.3, 0.3)
 
-
-slice_call = 0
+    # Already isotropic images are copied.
+    same = sitkutils.make_isotropic(isotropic)
+    assert same.GetSize() == isotropic.GetSize()
 
 
 def test_slice_by_slice():
+    slice_call = 0
+
     @sitkutils.slice_by_slice
     def f(_img):
-        global slice_call
+        nonlocal slice_call
 
         _img[:] = slice_call
         slice_call = 1 + slice_call
